@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CipherLab — Encrypt &amp; Decrypt</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+
+<div class="page-wrapper">
+
+  <!-- ══ HEADER ══════════════════════════════════════ -->
+  <header class="site-header">
+    <div class="header-badge">
+      <span class="dot"></span>
+      Cryptography Toolkit
+    </div>
+    <h1 class="site-title">CipherLab</h1>
+    <p class="site-subtitle">Classical encryption &amp; decryption — Caesar &amp; Vigenère</p>
+  </header>
+
+  <!-- ══ CAESAR CIPHER ════════════════════════════════ -->
+  <section class="cipher-section" id="caesar-section">
+
+    <div class="section-head">
+      <div class="section-icon">🔐</div>
+      <div>
+        <div class="section-title">Caesar Cipher</div>
+        <div class="section-subtitle">mono-alphabetic substitution</div>
+      </div>
+    </div>
+
+    <!-- Mode toggle -->
+    <div class="form-grid">
+      <div class="form-group">
+        <label class="form-label">Mode</label>
+        <div class="toggle-wrapper" id="caesar-toggle">
+          <button class="toggle-option active" data-mode="encrypt" onclick="setMode('caesar', 'encrypt', this)">
+            ⬆ Encrypt
+          </button>
+          <button class="toggle-option" data-mode="decrypt" onclick="setMode('caesar', 'decrypt', this)">
+            ⬇ Decrypt
+          </button>
+        </div>
+      </div>
+
+      <!-- Text input -->
+      <div class="form-group">
+        <label class="form-label" for="caesar-text">
+          Input Text <span>*</span>
+        </label>
+        <textarea id="caesar-text" placeholder="Type or paste your message here…"></textarea>
+      </div>
+
+      <!-- Shift input -->
+      <div class="form-row-2">
+        <div class="form-group">
+          <label class="form-label" for="caesar-shift">
+            Shift Value <span>*</span>
+          </label>
+          <input
+            type="number"
+            id="caesar-shift"
+            placeholder="e.g. 3"
+            min="1" max="25"
+          />
+        </div>
+        <div class="form-group" style="justify-content: flex-end;">
+          <!-- spacer -->
+        </div>
+      </div>
+
+      <!-- Run button -->
+      <div class="controls-row">
+        <button class="btn-run" onclick="runCaesar()">
+          <span class="btn-icon">⚡</span>
+          <span id="caesar-btn-label">Encrypt</span>
+        </button>
+      </div>
+
+    </div><!-- /form-grid -->
+
+    <!-- Error -->
+    <div id="caesar-error" style="display:none;"></div>
+
+    <!-- Result -->
+    <div class="result-box" id="caesar-result-box">
+      <div class="result-inner">
+        <div class="result-label" id="caesar-result-label">Encrypted Output</div>
+        <div class="result-text" id="caesar-result-text"></div>
+        <button class="btn-copy" id="caesar-copy-btn" onclick="copyResult('caesar')">
+          <span>⧉</span> Copy
+        </button>
+      </div>
+    </div>
+
+  </section><!-- /caesar-section -->
+
+  <div class="cipher-divider">or use vigenère</div>
+
+  <!-- ══ VIGENÈRE CIPHER ══════════════════════════════ -->
+  <section class="cipher-section" id="vigenere-section">
+
+    <div class="section-head">
+      <div class="section-icon">🗝️</div>
+      <div>
+        <div class="section-title">Vigenère Cipher</div>
+        <div class="section-subtitle">poly-alphabetic substitution</div>
+      </div>
+    </div>
+
+    <div class="form-grid">
+      <!-- Mode toggle -->
+      <div class="form-group">
+        <label class="form-label">Mode</label>
+        <div class="toggle-wrapper" id="vigenere-toggle">
+          <button class="toggle-option active" data-mode="encrypt" onclick="setMode('vigenere', 'encrypt', this)">
+            ⬆ Encrypt
+          </button>
+          <button class="toggle-option" data-mode="decrypt" onclick="setMode('vigenere', 'decrypt', this)">
+            ⬇ Decrypt
+          </button>
+        </div>
+      </div>
+
+      <!-- Text input -->
+      <div class="form-group">
+        <label class="form-label" for="vigenere-text">
+          Input Text <span>*</span>
+        </label>
+        <textarea id="vigenere-text" placeholder="Type or paste your message here…"></textarea>
+      </div>
+
+      <!-- Key input -->
+      <div class="form-row-2">
+        <div class="form-group">
+          <label class="form-label" for="vigenere-key">
+            Keyword <span>*</span>
+          </label>
+          <input
+            type="text"
+            id="vigenere-key"
+            placeholder="e.g. SECRET"
+            autocomplete="off"
+          />
+        </div>
+        <div class="form-group" style="justify-content: flex-end;"></div>
+      </div>
+
+      <!-- Run button -->
+      <div class="controls-row">
+        <button class="btn-run" onclick="runVigenere()">
+          <span class="btn-icon">⚡</span>
+          <span id="vigenere-btn-label">Encrypt</span>
+        </button>
+      </div>
+    </div><!-- /form-grid -->
+
+    <!-- Error -->
+    <div id="vigenere-error" style="display:none;"></div>
+
+    <!-- Result -->
+    <div class="result-box" id="vigenere-result-box">
+      <div class="result-inner">
+        <div class="result-label" id="vigenere-result-label">Encrypted Output</div>
+        <div class="result-text" id="vigenere-result-text"></div>
+        <button class="btn-copy" id="vigenere-copy-btn" onclick="copyResult('vigenere')">
+          <span>⧉</span> Copy
+        </button>
+      </div>
+    </div>
+
+  </section><!-- /vigenere-section -->
+
+  <!-- ══ FOOTER ════════════════════════════════════════ -->
+  <footer class="site-footer">
+    CipherLab &nbsp;·&nbsp; Caesar &amp; Vigenère &nbsp;·&nbsp; Built with Flask
+  </footer>
+
+</div><!-- /page-wrapper -->
+
+
+<!-- ══════════════════════════════════════════════════
+     JavaScript — state management, API calls, UI
+     ══════════════════════════════════════════════════ -->
+<script>
+  // ── State ──────────────────────────────────────────
+  const state = {
+    caesar:   { mode: 'encrypt' },
+    vigenere: { mode: 'encrypt' },
+  };
+
+  // ── Toggle mode ────────────────────────────────────
+  function setMode(cipher, mode, btn) {
+    state[cipher].mode = mode;
+
+    // Update toggle buttons
+    const wrapper = document.getElementById(`${cipher}-toggle`);
+    wrapper.querySelectorAll('.toggle-option').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+
+    // Update run button label
+    const label = document.getElementById(`${cipher}-btn-label`);
+    label.textContent = mode.charAt(0).toUpperCase() + mode.slice(1);
+
+    // Update result label if result is visible
+    const resultLabel = document.getElementById(`${cipher}-result-label`);
+    if (resultLabel) {
+      resultLabel.textContent = mode === 'encrypt' ? 'Encrypted Output' : 'Decrypted Output';
+    }
+
+    // Clear previous result & error on mode switch
+    hideResult(cipher);
+    hideError(cipher);
+  }
+
+  // ── Show / hide result ─────────────────────────────
+  function showResult(cipher, text, mode) {
+    const box       = document.getElementById(`${cipher}-result-box`);
+    const textEl    = document.getElementById(`${cipher}-result-text`);
+    const labelEl   = document.getElementById(`${cipher}-result-label`);
+    const copyBtn   = document.getElementById(`${cipher}-copy-btn`);
+
+    labelEl.textContent = mode === 'encrypt' ? 'Encrypted Output' : 'Decrypted Output';
+    textEl.textContent  = text;
+    copyBtn.innerHTML   = '<span>⧉</span> Copy';
+    copyBtn.classList.remove('copied');
+
+    // Trigger animation (re-run by toggling class)
+    box.classList.remove('visible');
+    void box.offsetWidth;              // force reflow
+    box.classList.add('visible');
+  }
+
+  function hideResult(cipher) {
+    document.getElementById(`${cipher}-result-box`).classList.remove('visible');
+  }
+
+  // ── Show / hide error ──────────────────────────────
+  function showError(cipher, message) {
+    const el = document.getElementById(`${cipher}-error`);
+    el.style.display = 'flex';
+    el.innerHTML = `
+      <div class="error-msg">
+        <span class="err-icon">⚠</span>
+        ${message}
+      </div>`;
+  }
+
+  function hideError(cipher) {
+    const el = document.getElementById(`${cipher}-error`);
+    el.style.display = 'none';
+    el.innerHTML = '';
+  }
+
+  // ── Copy to clipboard ──────────────────────────────
+  function copyResult(cipher) {
+    const text = document.getElementById(`${cipher}-result-text`).textContent;
+    if (!text) return;
+
+    navigator.clipboard.writeText(text).then(() => {
+      const btn = document.getElementById(`${cipher}-copy-btn`);
+      btn.innerHTML = '<span>✓</span> Copied!';
+      btn.classList.add('copied');
+      setTimeout(() => {
+        btn.innerHTML = '<span>⧉</span> Copy';
+        btn.classList.remove('copied');
+      }, 2200);
+    });
+  }
+
+  // ── Caesar: send request ───────────────────────────
+  async function runCaesar() {
+    hideError('caesar');
+
+    const text  = document.getElementById('caesar-text').value.trim();
+    const shift = document.getElementById('caesar-shift').value.trim();
+    const mode  = state.caesar.mode;
+
+    const res = await fetch('/caesar', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text, shift, mode }),
+    });
+
+    const data = await res.json();
+
+    if (!res.ok) {
+      hideResult('caesar');
+      showError('caesar', data.error);
+    } else {
+      showResult('caesar', data.result, data.mode);
+    }
+  }
+
+  // ── Vigenère: send request ─────────────────────────
+  async function runVigenere() {
+    hideError('vigenere');
+
+    const text = document.getElementById('vigenere-text').value.trim();
+    const key  = document.getElementById('vigenere-key').value.trim();
+    const mode = state.vigenere.mode;
+
+    const res = await fetch('/vigenere', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text, key, mode }),
+    });
+
+    const data = await res.json();
+
+    if (!res.ok) {
+      hideResult('vigenere');
+      showError('vigenere', data.error);
+    } else {
+      showResult('vigenere', data.result, data.mode);
+    }
+  }
+
+  // ── Allow Enter key in shift/key inputs ───────────
+  document.getElementById('caesar-shift')
+    .addEventListener('keydown', e => { if (e.key === 'Enter') runCaesar(); });
+
+  document.getElementById('vigenere-key')
+    .addEventListener('keydown', e => { if (e.key === 'Enter') runVigenere(); });
+</script>
+
+</body>
+</html>
