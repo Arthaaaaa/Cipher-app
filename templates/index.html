@@ -1,330 +1,757 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CipherLab — Encrypt &amp; Decrypt</title>
+  <meta name="description" content="Classical cipher toolkit supporting Caesar, Vigenère, Affine, Hill, and Playfair ciphers." />
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
 </head>
+
 <body>
 
-<div class="page-wrapper">
-
-  <!-- ══ HEADER ══════════════════════════════════════ -->
-  <header class="site-header">
-    <div class="header-badge">
-      <span class="dot"></span>
-      Cryptography Toolkit
+  <!-- ══ NAVBAR ════════════════════════════════════════ -->
+  <nav class="site-nav" id="site-nav" aria-label="Cipher navigation">
+    <div class="nav-inner">
+      <span class="nav-brand">⬡ CipherLab</span>
+      <ul class="nav-links" role="list">
+        <li>
+          <a class="nav-link" href="#caesar-section" data-target="caesar-section">
+            <span class="nav-icon">🔐</span>
+            <span class="nav-text">Caesar</span>
+          </a>
+        </li>
+        <li>
+          <a class="nav-link" href="#vigenere-section" data-target="vigenere-section">
+            <span class="nav-icon">🗝️</span>
+            <span class="nav-text">Vigenère</span>
+          </a>
+        </li>
+        <li>
+          <a class="nav-link" href="#affine-section" data-target="affine-section">
+            <span class="nav-icon">🔢</span>
+            <span class="nav-text">Affine</span>
+          </a>
+        </li>
+        <li>
+          <a class="nav-link" href="#hill-section" data-target="hill-section">
+            <span class="nav-icon">🧮</span>
+            <span class="nav-text">Hill</span>
+          </a>
+        </li>
+        <li>
+          <a class="nav-link" href="#playfair-section" data-target="playfair-section">
+            <span class="nav-icon">🎴</span>
+            <span class="nav-text">Playfair</span>
+          </a>
+        </li>
+      </ul>
     </div>
-    <h1 class="site-title">CipherLab</h1>
-    <p class="site-subtitle">Classical encryption &amp; decryption — Caesar &amp; Vigenère</p>
-  </header>
+  </nav>
 
-  <!-- ══ CAESAR CIPHER ════════════════════════════════ -->
-  <section class="cipher-section" id="caesar-section">
+  <div class="page-wrapper">
 
-    <div class="section-head">
-      <div class="section-icon">🔐</div>
-      <div>
-        <div class="section-title">Caesar Cipher</div>
-        <div class="section-subtitle">mono-alphabetic substitution</div>
+    <!-- ══ HEADER ══════════════════════════════════════ -->
+    <header class="site-header">
+      <div class="header-badge">
+        <span class="dot"></span>
+        Cryptography Toolkit
       </div>
-    </div>
+      <h1 class="site-title">CipherLab</h1>
+      <p class="site-subtitle">Classical encryption &amp; decryption — Caesar · Vigenère · Affine · Hill · Playfair</p>
+    </header>
 
-    <!-- Mode toggle -->
-    <div class="form-grid">
-      <div class="form-group">
-        <label class="form-label">Mode</label>
-        <div class="toggle-wrapper" id="caesar-toggle">
-          <button class="toggle-option active" data-mode="encrypt" onclick="setMode('caesar', 'encrypt', this)">
-            ⬆ Encrypt
-          </button>
-          <button class="toggle-option" data-mode="decrypt" onclick="setMode('caesar', 'decrypt', this)">
-            ⬇ Decrypt
-          </button>
+    <!-- ══ CAESAR CIPHER ════════════════════════════════ -->
+    <section class="cipher-section" id="caesar-section">
+
+      <div class="section-head">
+        <div class="section-icon">🔐</div>
+        <div>
+          <div class="section-title">Caesar Cipher</div>
+          <div class="section-subtitle">mono-alphabetic substitution</div>
         </div>
       </div>
 
-      <!-- Text input -->
-      <div class="form-group">
-        <label class="form-label" for="caesar-text">
-          Input Text <span>*</span>
-        </label>
-        <textarea id="caesar-text" placeholder="Type or paste your message here…"></textarea>
-      </div>
-
-      <!-- Shift input -->
-      <div class="form-row-2">
+      <div class="form-grid">
         <div class="form-group">
-          <label class="form-label" for="caesar-shift">
-            Shift Value <span>*</span>
-          </label>
-          <input
-            type="number"
-            id="caesar-shift"
-            placeholder="e.g. 3"
-            min="1" max="25"
-          />
+          <label class="form-label">Mode</label>
+          <div class="toggle-wrapper" id="caesar-toggle">
+            <button class="toggle-option active" data-mode="encrypt" onclick="setMode('caesar', 'encrypt', this)">
+              ⬆ Encrypt
+            </button>
+            <button class="toggle-option" data-mode="decrypt" onclick="setMode('caesar', 'decrypt', this)">
+              ⬇ Decrypt
+            </button>
+          </div>
         </div>
-        <div class="form-group" style="justify-content: flex-end;">
-          <!-- spacer -->
-        </div>
-      </div>
 
-      <!-- Run button -->
-      <div class="controls-row">
-        <button class="btn-run" onclick="runCaesar()">
-          <span class="btn-icon">⚡</span>
-          <span id="caesar-btn-label">Encrypt</span>
-        </button>
-      </div>
-
-    </div><!-- /form-grid -->
-
-    <!-- Error -->
-    <div id="caesar-error" style="display:none;"></div>
-
-    <!-- Result -->
-    <div class="result-box" id="caesar-result-box">
-      <div class="result-inner">
-        <div class="result-label" id="caesar-result-label">Encrypted Output</div>
-        <div class="result-text" id="caesar-result-text"></div>
-        <button class="btn-copy" id="caesar-copy-btn" onclick="copyResult('caesar')">
-          <span>⧉</span> Copy
-        </button>
-      </div>
-    </div>
-
-  </section><!-- /caesar-section -->
-
-  <div class="cipher-divider">or use vigenère</div>
-
-  <!-- ══ VIGENÈRE CIPHER ══════════════════════════════ -->
-  <section class="cipher-section" id="vigenere-section">
-
-    <div class="section-head">
-      <div class="section-icon">🗝️</div>
-      <div>
-        <div class="section-title">Vigenère Cipher</div>
-        <div class="section-subtitle">poly-alphabetic substitution</div>
-      </div>
-    </div>
-
-    <div class="form-grid">
-      <!-- Mode toggle -->
-      <div class="form-group">
-        <label class="form-label">Mode</label>
-        <div class="toggle-wrapper" id="vigenere-toggle">
-          <button class="toggle-option active" data-mode="encrypt" onclick="setMode('vigenere', 'encrypt', this)">
-            ⬆ Encrypt
-          </button>
-          <button class="toggle-option" data-mode="decrypt" onclick="setMode('vigenere', 'decrypt', this)">
-            ⬇ Decrypt
-          </button>
-        </div>
-      </div>
-
-      <!-- Text input -->
-      <div class="form-group">
-        <label class="form-label" for="vigenere-text">
-          Input Text <span>*</span>
-        </label>
-        <textarea id="vigenere-text" placeholder="Type or paste your message here…"></textarea>
-      </div>
-
-      <!-- Key input -->
-      <div class="form-row-2">
         <div class="form-group">
-          <label class="form-label" for="vigenere-key">
-            Keyword <span>*</span>
+          <label class="form-label" for="caesar-text">
+            Input Text <span>*</span>
           </label>
-          <input
-            type="text"
-            id="vigenere-key"
-            placeholder="e.g. SECRET"
-            autocomplete="off"
-          />
+          <textarea id="caesar-text" placeholder="Type or paste your message here…"></textarea>
         </div>
-        <div class="form-group" style="justify-content: flex-end;"></div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label" for="caesar-shift">
+              Shift Value <span>*</span>
+            </label>
+            <input type="number" id="caesar-shift" placeholder="e.g. 3" min="1" max="25" />
+          </div>
+          <div class="form-group" style="justify-content: flex-end;"></div>
+        </div>
+
+        <div class="controls-row">
+          <button class="btn-run" onclick="runCaesar()">
+            <span class="btn-icon">⚡</span>
+            <span id="caesar-btn-label">Encrypt</span>
+          </button>
+        </div>
+      </div><!-- /form-grid -->
+
+      <div id="caesar-error" style="display:none;"></div>
+
+      <div class="result-box" id="caesar-result-box">
+        <div class="result-inner">
+          <div class="result-label" id="caesar-result-label">Encrypted Output</div>
+          <div class="result-text" id="caesar-result-text"></div>
+          <button class="btn-copy" id="caesar-copy-btn" onclick="copyResult('caesar')">
+            <span>⧉</span> Copy
+          </button>
+        </div>
       </div>
 
-      <!-- Run button -->
-      <div class="controls-row">
-        <button class="btn-run" onclick="runVigenere()">
-          <span class="btn-icon">⚡</span>
-          <span id="vigenere-btn-label">Encrypt</span>
-        </button>
+    </section><!-- /caesar-section -->
+
+    <div class="cipher-divider">or use vigenère</div>
+
+    <!-- ══ VIGENÈRE CIPHER ══════════════════════════════ -->
+    <section class="cipher-section" id="vigenere-section">
+
+      <div class="section-head">
+        <div class="section-icon">🗝️</div>
+        <div>
+          <div class="section-title">Vigenère Cipher</div>
+          <div class="section-subtitle">poly-alphabetic substitution</div>
+        </div>
       </div>
-    </div><!-- /form-grid -->
 
-    <!-- Error -->
-    <div id="vigenere-error" style="display:none;"></div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Mode</label>
+          <div class="toggle-wrapper" id="vigenere-toggle">
+            <button class="toggle-option active" data-mode="encrypt" onclick="setMode('vigenere', 'encrypt', this)">
+              ⬆ Encrypt
+            </button>
+            <button class="toggle-option" data-mode="decrypt" onclick="setMode('vigenere', 'decrypt', this)">
+              ⬇ Decrypt
+            </button>
+          </div>
+        </div>
 
-    <!-- Result -->
-    <div class="result-box" id="vigenere-result-box">
-      <div class="result-inner">
-        <div class="result-label" id="vigenere-result-label">Encrypted Output</div>
-        <div class="result-text" id="vigenere-result-text"></div>
-        <button class="btn-copy" id="vigenere-copy-btn" onclick="copyResult('vigenere')">
-          <span>⧉</span> Copy
-        </button>
+        <div class="form-group">
+          <label class="form-label" for="vigenere-text">
+            Input Text <span>*</span>
+          </label>
+          <textarea id="vigenere-text" placeholder="Type or paste your message here…"></textarea>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label" for="vigenere-key">
+              Keyword <span>*</span>
+            </label>
+            <input type="text" id="vigenere-key" placeholder="e.g. SECRET" autocomplete="off" />
+          </div>
+          <div class="form-group" style="justify-content: flex-end;"></div>
+        </div>
+
+        <div class="controls-row">
+          <button class="btn-run" onclick="runVigenere()">
+            <span class="btn-icon">⚡</span>
+            <span id="vigenere-btn-label">Encrypt</span>
+          </button>
+        </div>
+      </div><!-- /form-grid -->
+
+      <div id="vigenere-error" style="display:none;"></div>
+
+      <div class="result-box" id="vigenere-result-box">
+        <div class="result-inner">
+          <div class="result-label" id="vigenere-result-label">Encrypted Output</div>
+          <div class="result-text" id="vigenere-result-text"></div>
+          <button class="btn-copy" id="vigenere-copy-btn" onclick="copyResult('vigenere')">
+            <span>⧉</span> Copy
+          </button>
+        </div>
       </div>
-    </div>
 
-  </section><!-- /vigenere-section -->
+    </section><!-- /vigenere-section -->
 
-  <!-- ══ FOOTER ════════════════════════════════════════ -->
-  <footer class="site-footer">
-    CipherLab &nbsp;·&nbsp; Caesar &amp; Vigenère &nbsp;·&nbsp; Built with Flask
-  </footer>
+    <div class="cipher-divider">or use affine</div>
 
-</div><!-- /page-wrapper -->
+    <!-- ══ AFFINE CIPHER ════════════════════════════════ -->
+    <section class="cipher-section" id="affine-section">
+
+      <div class="section-head">
+        <div class="section-icon">🔢</div>
+        <div>
+          <div class="section-title">Affine Cipher</div>
+          <div class="section-subtitle">linear substitution · E(x) = (ax + b) mod 26</div>
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Mode</label>
+          <div class="toggle-wrapper" id="affine-toggle">
+            <button class="toggle-option active" data-mode="encrypt" onclick="setMode('affine', 'encrypt', this)">
+              ⬆ Encrypt
+            </button>
+            <button class="toggle-option" data-mode="decrypt" onclick="setMode('affine', 'decrypt', this)">
+              ⬇ Decrypt
+            </button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="affine-text">
+            Input Text <span>*</span>
+          </label>
+          <textarea id="affine-text" placeholder="Type or paste your message here…"></textarea>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label" for="affine-a">
+              Key a <span>*</span>
+              <span class="hint">coprime with 26</span>
+            </label>
+            <input type="number" id="affine-a" placeholder="e.g. 5" min="1" max="25" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="affine-b">
+              Key b <span>*</span>
+              <span class="hint">0 – 25</span>
+            </label>
+            <input type="number" id="affine-b" placeholder="e.g. 8" min="0" max="25" />
+          </div>
+        </div>
+
+        <div class="key-hint-row">
+          Valid a values: 1, 3, 5, 7, 9, 11, 15, 17, 19, 21, 23, 25
+        </div>
+
+        <div class="controls-row">
+          <button class="btn-run" onclick="runAffine()">
+            <span class="btn-icon">⚡</span>
+            <span id="affine-btn-label">Encrypt</span>
+          </button>
+        </div>
+      </div><!-- /form-grid -->
+
+      <div id="affine-error" style="display:none;"></div>
+
+      <div class="result-box" id="affine-result-box">
+        <div class="result-inner">
+          <div class="result-label" id="affine-result-label">Encrypted Output</div>
+          <div class="result-text" id="affine-result-text"></div>
+          <button class="btn-copy" id="affine-copy-btn" onclick="copyResult('affine')">
+            <span>⧉</span> Copy
+          </button>
+        </div>
+      </div>
+
+    </section><!-- /affine-section -->
+
+    <div class="cipher-divider">or use hill</div>
+
+    <!-- ══ HILL CIPHER ══════════════════════════════════ -->
+    <section class="cipher-section" id="hill-section">
+
+      <div class="section-head">
+        <div class="section-icon">🧮</div>
+        <div>
+          <div class="section-title">Hill Cipher</div>
+          <div class="section-subtitle" id="hill-subtitle">matrix-based polygraphic substitution · 2×2 key</div>
+        </div>
+      </div>
+
+      <div class="form-grid">
+
+        <!-- Encrypt / Decrypt mode -->
+        <div class="form-group">
+          <label class="form-label">Mode</label>
+          <div class="toggle-wrapper" id="hill-toggle">
+            <button class="toggle-option active" data-mode="encrypt" onclick="setMode('hill', 'encrypt', this)">
+              ⬆ Encrypt
+            </button>
+            <button class="toggle-option" data-mode="decrypt" onclick="setMode('hill', 'decrypt', this)">
+              ⬇ Decrypt
+            </button>
+          </div>
+        </div>
+
+        <!-- Matrix size toggle -->
+        <div class="form-group">
+          <label class="form-label">Matrix Size</label>
+          <div class="toggle-wrapper" id="hill-size-toggle">
+            <button class="toggle-option active" id="hill-size-2" onclick="setHillSize(2, this)">
+              2×2
+            </button>
+            <button class="toggle-option" id="hill-size-3" onclick="setHillSize(3, this)">
+              3×3
+            </button>
+          </div>
+        </div>
+
+        <!-- Input text -->
+        <div class="form-group">
+          <label class="form-label" for="hill-text">
+            Input Text <span>*</span>
+            <span class="hint">(letters only)</span>
+          </label>
+          <textarea id="hill-text" placeholder="Type your message here… (letters only)"></textarea>
+        </div>
+
+        <!-- 2×2 Matrix grid -->
+        <div class="form-group" id="hill-matrix-2x2">
+          <label class="form-label">Key Matrix 2×2 <span>*</span></label>
+          <div class="matrix-grid matrix-2x2">
+            <div class="matrix-cell">
+              <label class="matrix-label">a</label>
+              <input type="number" id="hill-m00" placeholder="3" min="0" max="25" />
+            </div>
+            <div class="matrix-cell">
+              <label class="matrix-label">b</label>
+              <input type="number" id="hill-m01" placeholder="2" min="0" max="25" />
+            </div>
+            <div class="matrix-cell">
+              <label class="matrix-label">c</label>
+              <input type="number" id="hill-m10" placeholder="5" min="0" max="25" />
+            </div>
+            <div class="matrix-cell">
+              <label class="matrix-label">d</label>
+              <input type="number" id="hill-m11" placeholder="7" min="0" max="25" />
+            </div>
+          </div>
+          <div class="key-hint-row" id="hill-hint-2x2">
+            det(K) = ad − bc &nbsp;must be coprime with 26 &nbsp;·&nbsp; values: 0–25
+          </div>
+        </div>
+
+        <!-- 3×3 Matrix grid (hidden by default) -->
+        <div class="form-group" id="hill-matrix-3x3" style="display:none;">
+          <label class="form-label">Key Matrix 3×3 <span>*</span></label>
+          <div class="matrix-grid matrix-3x3">
+            <div class="matrix-cell"><label class="matrix-label">a</label><input type="number" id="hill-n00" placeholder="6"  min="0" max="25" /></div>
+            <div class="matrix-cell"><label class="matrix-label">b</label><input type="number" id="hill-n01" placeholder="24" min="0" max="25" /></div>
+            <div class="matrix-cell"><label class="matrix-label">c</label><input type="number" id="hill-n02" placeholder="1"  min="0" max="25" /></div>
+            <div class="matrix-cell"><label class="matrix-label">d</label><input type="number" id="hill-n10" placeholder="13" min="0" max="25" /></div>
+            <div class="matrix-cell"><label class="matrix-label">e</label><input type="number" id="hill-n11" placeholder="16" min="0" max="25" /></div>
+            <div class="matrix-cell"><label class="matrix-label">f</label><input type="number" id="hill-n12" placeholder="10" min="0" max="25" /></div>
+            <div class="matrix-cell"><label class="matrix-label">g</label><input type="number" id="hill-n20" placeholder="20" min="0" max="25" /></div>
+            <div class="matrix-cell"><label class="matrix-label">h</label><input type="number" id="hill-n21" placeholder="17" min="0" max="25" /></div>
+            <div class="matrix-cell"><label class="matrix-label">i</label><input type="number" id="hill-n22" placeholder="15" min="0" max="25" /></div>
+          </div>
+          <div class="key-hint-row" id="hill-hint-3x3">
+            det(K) = cofactor expansion &nbsp;must be coprime with 26 &nbsp;·&nbsp; values: 0–25 &nbsp;·&nbsp; text padded to multiple of 3
+          </div>
+        </div>
+
+        <div class="controls-row">
+          <button class="btn-run" onclick="runHill()">
+            <span class="btn-icon">⚡</span>
+            <span id="hill-btn-label">Encrypt</span>
+          </button>
+        </div>
+      </div><!-- /form-grid -->
+
+      <div id="hill-error" style="display:none;"></div>
+
+      <div class="result-box" id="hill-result-box">
+        <div class="result-inner">
+          <div class="result-label" id="hill-result-label">Encrypted Output</div>
+          <div class="result-text" id="hill-result-text"></div>
+          <button class="btn-copy" id="hill-copy-btn" onclick="copyResult('hill')">
+            <span>⧉</span> Copy
+          </button>
+        </div>
+      </div>
+
+    </section><!-- /hill-section -->
 
 
-<!-- ══════════════════════════════════════════════════
+    <div class="cipher-divider">or use playfair</div>
+
+    <!-- ══ PLAYFAIR CIPHER ══════════════════════════════ -->
+    <section class="cipher-section" id="playfair-section">
+
+      <div class="section-head">
+        <div class="section-icon">🎴</div>
+        <div>
+          <div class="section-title">Playfair Cipher</div>
+          <div class="section-subtitle">digraph substitution · 5×5 key square</div>
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Mode</label>
+          <div class="toggle-wrapper" id="playfair-toggle">
+            <button class="toggle-option active" data-mode="encrypt" onclick="setMode('playfair', 'encrypt', this)">
+              ⬆ Encrypt
+            </button>
+            <button class="toggle-option" data-mode="decrypt" onclick="setMode('playfair', 'decrypt', this)">
+              ⬇ Decrypt
+            </button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="playfair-text">
+            Input Text <span>*</span>
+            <span class="hint">(I/J treated as same · letters only)</span>
+          </label>
+          <textarea id="playfair-text" placeholder="Type your message here…"></textarea>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label" for="playfair-key">
+              Keyword <span>*</span>
+            </label>
+            <input type="text" id="playfair-key" placeholder="e.g. MONARCHY" autocomplete="off" />
+          </div>
+          <div class="form-group" style="justify-content: flex-end;"></div>
+        </div>
+
+        <!-- Live Playfair table preview -->
+        <div class="form-group" id="playfair-table-wrap" style="display:none;">
+          <label class="form-label">Key Square Preview</label>
+          <div class="playfair-table" id="playfair-table-grid"></div>
+        </div>
+
+        <div class="controls-row">
+          <button class="btn-run" onclick="runPlayfair()">
+            <span class="btn-icon">⚡</span>
+            <span id="playfair-btn-label">Encrypt</span>
+          </button>
+        </div>
+      </div><!-- /form-grid -->
+
+      <div id="playfair-error" style="display:none;"></div>
+
+      <div class="result-box" id="playfair-result-box">
+        <div class="result-inner">
+          <div class="result-label" id="playfair-result-label">Encrypted Output</div>
+          <div class="result-text" id="playfair-result-text"></div>
+          <button class="btn-copy" id="playfair-copy-btn" onclick="copyResult('playfair')">
+            <span>⧉</span> Copy
+          </button>
+        </div>
+      </div>
+
+    </section><!-- /playfair-section -->
+
+    <!-- ══ FOOTER ════════════════════════════════════════ -->
+    <footer class="site-footer">
+      CipherLab &nbsp;·&nbsp; Caesar · Vigenère · Affine · Hill · Playfair &nbsp;·&nbsp; Built with Flask
+    </footer>
+
+  </div><!-- /page-wrapper -->
+
+
+  <!-- ══════════════════════════════════════════════════
      JavaScript — state management, API calls, UI
      ══════════════════════════════════════════════════ -->
-<script>
-  // ── State ──────────────────────────────────────────
-  const state = {
-    caesar:   { mode: 'encrypt' },
-    vigenere: { mode: 'encrypt' },
-  };
+  <script>
+    // ── State ──────────────────────────────────────────
+    const state = {
+      caesar:   { mode: 'encrypt' },
+      vigenere: { mode: 'encrypt' },
+      affine:   { mode: 'encrypt' },
+      hill:     { mode: 'encrypt' },
+      playfair: { mode: 'encrypt' },
+    };
 
-  // ── Toggle mode ────────────────────────────────────
-  function setMode(cipher, mode, btn) {
-    state[cipher].mode = mode;
+    // ── Toggle mode ────────────────────────────────────
+    function setMode(cipher, mode, btn) {
+      state[cipher].mode = mode;
 
-    // Update toggle buttons
-    const wrapper = document.getElementById(`${cipher}-toggle`);
-    wrapper.querySelectorAll('.toggle-option').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
+      const wrapper = document.getElementById(`${cipher}-toggle`);
+      wrapper.querySelectorAll('.toggle-option').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
 
-    // Update run button label
-    const label = document.getElementById(`${cipher}-btn-label`);
-    label.textContent = mode.charAt(0).toUpperCase() + mode.slice(1);
+      const label = document.getElementById(`${cipher}-btn-label`);
+      label.textContent = mode.charAt(0).toUpperCase() + mode.slice(1);
 
-    // Update result label if result is visible
-    const resultLabel = document.getElementById(`${cipher}-result-label`);
-    if (resultLabel) {
-      resultLabel.textContent = mode === 'encrypt' ? 'Encrypted Output' : 'Decrypted Output';
+      const resultLabel = document.getElementById(`${cipher}-result-label`);
+      if (resultLabel) {
+        resultLabel.textContent = mode === 'encrypt' ? 'Encrypted Output' : 'Decrypted Output';
+      }
+
+      hideResult(cipher);
+      hideError(cipher);
     }
 
-    // Clear previous result & error on mode switch
-    hideResult(cipher);
-    hideError(cipher);
-  }
+    // ── Show / hide result ─────────────────────────────
+    function showResult(cipher, text, mode) {
+      const box     = document.getElementById(`${cipher}-result-box`);
+      const textEl  = document.getElementById(`${cipher}-result-text`);
+      const labelEl = document.getElementById(`${cipher}-result-label`);
+      const copyBtn = document.getElementById(`${cipher}-copy-btn`);
 
-  // ── Show / hide result ─────────────────────────────
-  function showResult(cipher, text, mode) {
-    const box       = document.getElementById(`${cipher}-result-box`);
-    const textEl    = document.getElementById(`${cipher}-result-text`);
-    const labelEl   = document.getElementById(`${cipher}-result-label`);
-    const copyBtn   = document.getElementById(`${cipher}-copy-btn`);
+      labelEl.textContent = mode === 'encrypt' ? 'Encrypted Output' : 'Decrypted Output';
+      textEl.textContent  = text;
+      copyBtn.innerHTML   = '<span>⧉</span> Copy';
+      copyBtn.classList.remove('copied');
 
-    labelEl.textContent = mode === 'encrypt' ? 'Encrypted Output' : 'Decrypted Output';
-    textEl.textContent  = text;
-    copyBtn.innerHTML   = '<span>⧉</span> Copy';
-    copyBtn.classList.remove('copied');
+      box.classList.remove('visible');
+      void box.offsetWidth;
+      box.classList.add('visible');
+    }
 
-    // Trigger animation (re-run by toggling class)
-    box.classList.remove('visible');
-    void box.offsetWidth;              // force reflow
-    box.classList.add('visible');
-  }
+    function hideResult(cipher) {
+      document.getElementById(`${cipher}-result-box`).classList.remove('visible');
+    }
 
-  function hideResult(cipher) {
-    document.getElementById(`${cipher}-result-box`).classList.remove('visible');
-  }
-
-  // ── Show / hide error ──────────────────────────────
-  function showError(cipher, message) {
-    const el = document.getElementById(`${cipher}-error`);
-    el.style.display = 'flex';
-    el.innerHTML = `
+    // ── Show / hide error ──────────────────────────────
+    function showError(cipher, message) {
+      const el = document.getElementById(`${cipher}-error`);
+      el.style.display = 'flex';
+      el.innerHTML = `
       <div class="error-msg">
         <span class="err-icon">⚠</span>
         ${message}
       </div>`;
-  }
-
-  function hideError(cipher) {
-    const el = document.getElementById(`${cipher}-error`);
-    el.style.display = 'none';
-    el.innerHTML = '';
-  }
-
-  // ── Copy to clipboard ──────────────────────────────
-  function copyResult(cipher) {
-    const text = document.getElementById(`${cipher}-result-text`).textContent;
-    if (!text) return;
-
-    navigator.clipboard.writeText(text).then(() => {
-      const btn = document.getElementById(`${cipher}-copy-btn`);
-      btn.innerHTML = '<span>✓</span> Copied!';
-      btn.classList.add('copied');
-      setTimeout(() => {
-        btn.innerHTML = '<span>⧉</span> Copy';
-        btn.classList.remove('copied');
-      }, 2200);
-    });
-  }
-
-  // ── Caesar: send request ───────────────────────────
-  async function runCaesar() {
-    hideError('caesar');
-
-    const text  = document.getElementById('caesar-text').value.trim();
-    const shift = document.getElementById('caesar-shift').value.trim();
-    const mode  = state.caesar.mode;
-
-    const res = await fetch('/caesar', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text, shift, mode }),
-    });
-
-    const data = await res.json();
-
-    if (!res.ok) {
-      hideResult('caesar');
-      showError('caesar', data.error);
-    } else {
-      showResult('caesar', data.result, data.mode);
     }
-  }
 
-  // ── Vigenère: send request ─────────────────────────
-  async function runVigenere() {
-    hideError('vigenere');
+    function hideError(cipher) {
+      const el = document.getElementById(`${cipher}-error`);
+      el.style.display = 'none';
+      el.innerHTML = '';
+    }
 
-    const text = document.getElementById('vigenere-text').value.trim();
-    const key  = document.getElementById('vigenere-key').value.trim();
-    const mode = state.vigenere.mode;
+    // ── Copy to clipboard ──────────────────────────────
+    function copyResult(cipher) {
+      const text = document.getElementById(`${cipher}-result-text`).textContent;
+      if (!text) return;
 
-    const res = await fetch('/vigenere', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text, key, mode }),
+      navigator.clipboard.writeText(text).then(() => {
+        const btn = document.getElementById(`${cipher}-copy-btn`);
+        btn.innerHTML = '<span>✓</span> Copied!';
+        btn.classList.add('copied');
+        setTimeout(() => {
+          btn.innerHTML = '<span>⧉</span> Copy';
+          btn.classList.remove('copied');
+        }, 2200);
+      });
+    }
+
+    // ── Generic fetch helper ───────────────────────────
+    async function callAPI(endpoint, body, cipher) {
+      hideError(cipher);
+      const res  = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        hideResult(cipher);
+        showError(cipher, data.error);
+      } else {
+        showResult(cipher, data.result, data.mode);
+      }
+    }
+
+    // ── Caesar ─────────────────────────────────────────
+    async function runCaesar() {
+      const text  = document.getElementById('caesar-text').value.trim();
+      const shift = document.getElementById('caesar-shift').value.trim();
+      await callAPI('/caesar', { text, shift, mode: state.caesar.mode }, 'caesar');
+    }
+
+    // ── Vigenère ───────────────────────────────────────
+    async function runVigenere() {
+      const text = document.getElementById('vigenere-text').value.trim();
+      const key  = document.getElementById('vigenere-key').value.trim();
+      await callAPI('/vigenere', { text, key, mode: state.vigenere.mode }, 'vigenere');
+    }
+
+    // ── Affine ─────────────────────────────────────────
+    async function runAffine() {
+      const text = document.getElementById('affine-text').value.trim();
+      const a    = document.getElementById('affine-a').value.trim();
+      const b    = document.getElementById('affine-b').value.trim();
+      await callAPI('/affine', { text, a, b, mode: state.affine.mode }, 'affine');
+    }
+
+    // ── Hill — size toggle ──────────────────────────────
+    let hillSize = 2;  // current matrix size (2 or 3)
+
+    function setHillSize(n, btn) {
+      hillSize = n;
+
+      // Update size toggle buttons
+      document.getElementById('hill-size-toggle')
+        .querySelectorAll('.toggle-option')
+        .forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+
+      // Show / hide correct matrix grid
+      document.getElementById('hill-matrix-2x2').style.display = n === 2 ? '' : 'none';
+      document.getElementById('hill-matrix-3x3').style.display = n === 3 ? '' : 'none';
+
+      // Update subtitle
+      document.getElementById('hill-subtitle').textContent =
+        `matrix-based polygraphic substitution · ${n}×${n} key`;
+
+      hideResult('hill');
+      hideError('hill');
+    }
+
+    // ── Hill — run ─────────────────────────────────────
+    async function runHill() {
+      const text = document.getElementById('hill-text').value.trim();
+      let key_matrix;
+
+      if (hillSize === 2) {
+        const m00 = document.getElementById('hill-m00').value.trim();
+        const m01 = document.getElementById('hill-m01').value.trim();
+        const m10 = document.getElementById('hill-m10').value.trim();
+        const m11 = document.getElementById('hill-m11').value.trim();
+        key_matrix = [m00, m01, m10, m11];
+      } else {
+        key_matrix = [
+          document.getElementById('hill-n00').value.trim(),
+          document.getElementById('hill-n01').value.trim(),
+          document.getElementById('hill-n02').value.trim(),
+          document.getElementById('hill-n10').value.trim(),
+          document.getElementById('hill-n11').value.trim(),
+          document.getElementById('hill-n12').value.trim(),
+          document.getElementById('hill-n20').value.trim(),
+          document.getElementById('hill-n21').value.trim(),
+          document.getElementById('hill-n22').value.trim(),
+        ];
+      }
+
+      await callAPI('/hill', {
+        text,
+        key_matrix,
+        size: hillSize,
+        mode: state.hill.mode
+      }, 'hill');
+    }
+
+    // ── Playfair ───────────────────────────────────────
+    async function runPlayfair() {
+      const text = document.getElementById('playfair-text').value.trim();
+      const key  = document.getElementById('playfair-key').value.trim();
+      await callAPI('/playfair', { text, key, mode: state.playfair.mode }, 'playfair');
+    }
+
+    // ── Playfair live table preview ────────────────────
+    function buildPlayfairTable(key) {
+      const seen  = new Set();
+      const table = [];
+      const alpha = 'ABCDEFGHIKLMNOPQRSTUVWXYZ'; // J omitted
+      for (const ch of (key.toUpperCase() + alpha)) {
+        const c = ch === 'J' ? 'I' : ch;
+        if (/[A-Z]/.test(c) && !seen.has(c)) {
+          seen.add(c);
+          table.push(c);
+        }
+      }
+      const grid = [];
+      for (let r = 0; r < 5; r++) grid.push(table.slice(r * 5, r * 5 + 5));
+      return grid;
+    }
+
+    function renderPlayfairPreview(key) {
+      const wrap = document.getElementById('playfair-table-wrap');
+      const grid = document.getElementById('playfair-table-grid');
+      if (!key || !/^[a-zA-Z]+$/.test(key)) {
+        wrap.style.display = 'none';
+        return;
+      }
+      wrap.style.display = 'block';
+      const table = buildPlayfairTable(key);
+      grid.innerHTML = table.flat().map(c =>
+        `<div class="pf-cell">${c}</div>`
+      ).join('');
+    }
+
+    document.getElementById('playfair-key')
+      .addEventListener('input', e => renderPlayfairPreview(e.target.value.trim()));
+
+    // ── Enter key shortcuts ────────────────────────────
+    document.getElementById('caesar-shift')
+      .addEventListener('keydown', e => { if (e.key === 'Enter') runCaesar(); });
+    document.getElementById('vigenere-key')
+      .addEventListener('keydown', e => { if (e.key === 'Enter') runVigenere(); });
+    document.getElementById('affine-b')
+      .addEventListener('keydown', e => { if (e.key === 'Enter') runAffine(); });
+    document.getElementById('playfair-key')
+      .addEventListener('keydown', e => { if (e.key === 'Enter') runPlayfair(); });
+
+    // ── Navbar: smooth scroll & scroll-spy ─────────────
+    const NAV_HEIGHT = 60;  // matches --nav-h CSS variable
+
+    // Intercept navbar link clicks for smooth scroll with offset
+    document.querySelectorAll('.nav-link').forEach(link => {
+      link.addEventListener('click', e => {
+        e.preventDefault();
+        const targetId = link.getAttribute('data-target');
+        const target   = document.getElementById(targetId);
+        if (!target) return;
+        const top = target.getBoundingClientRect().top + window.scrollY - NAV_HEIGHT - 16;
+        window.scrollTo({ top, behavior: 'smooth' });
+      });
     });
 
-    const data = await res.json();
+    // Scroll-spy: highlight active nav link using IntersectionObserver
+    const sections = ['caesar-section', 'vigenere-section', 'affine-section', 'hill-section', 'playfair-section'];
 
-    if (!res.ok) {
-      hideResult('vigenere');
-      showError('vigenere', data.error);
-    } else {
-      showResult('vigenere', data.result, data.mode);
-    }
-  }
+    const observerOptions = {
+      root: null,
+      rootMargin: `-${NAV_HEIGHT + 8}px 0px -55% 0px`,
+      threshold: 0,
+    };
 
-  // ── Allow Enter key in shift/key inputs ───────────
-  document.getElementById('caesar-shift')
-    .addEventListener('keydown', e => { if (e.key === 'Enter') runCaesar(); });
+    const setActiveLink = (id) => {
+      document.querySelectorAll('.nav-link').forEach(link => {
+        link.classList.toggle('active', link.getAttribute('data-target') === id);
+      });
+    };
 
-  document.getElementById('vigenere-key')
-    .addEventListener('keydown', e => { if (e.key === 'Enter') runVigenere(); });
-</script>
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          setActiveLink(entry.target.id);
+        }
+      });
+    }, observerOptions);
+
+    sections.forEach(id => {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    });
+
+    // Activate first link on load
+    setActiveLink('caesar-section');
+
+    // Collapse nav shadow on scroll-top
+    window.addEventListener('scroll', () => {
+      document.getElementById('site-nav').classList.toggle('scrolled', window.scrollY > 10);
+    }, { passive: true });
+  </script>
+
+
 
 </body>
+
 </html>
